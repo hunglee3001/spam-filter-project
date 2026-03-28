@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pkl
+*.pyc
+data/SMSSpamCollection
+data/sms.zip
+.env
