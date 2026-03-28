@@ -40,7 +40,9 @@ def predict(req: EmailRequest, db: Session = Depends(get_db)):
     db.add(log)
     db.commit()
     db.refresh(log)
-    
+
+    # Trả thêm id để frontend dùng cho feedback
+    result['id'] = log.id
     return result
 
 

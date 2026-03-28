@@ -12,6 +12,7 @@ class EmailRequest(BaseModel):
                       description="Nội dung email cần kiểm tra")
 
 class PredictResponse(BaseModel):
+    id:int            # THÊM DÒNG NÀY
     label: str               # "spam" hoặc "ham"
     probability: float       # Xác suất là spam (0.0 → 1.0)
     confidence: str          # "Cao" / "Trung bình" / "Thấp"
