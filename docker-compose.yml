@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://spamuser:spampass123@db/spamdb
+    depends_on:
+      - db
+    volumes:
+      - ./ml:/app/ml  # Giữ model sau khi retrain
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: spamdb
+      POSTGRES_USER: spamuser
+      POSTGRES_PASSWORD: spampass123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:

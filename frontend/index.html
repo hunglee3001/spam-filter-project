@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống phân loại Spam</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Vietnamese:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">⬡</span>
+                <span class="logo-text">SpamGuard</span>
+            </div>
+            <div class="header-status" id="statusServer">
+                <span class="dot-status"></span>
+                <span id="statusText">Đang kết nối...</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- KHU VỰC NHẬP LIỆU -->
+        <section class="card" id="khu-vuc-nhap">
+            <div class="card-label">01 — Nhập nội dung</div>
+            <h2 class="card-title">Dán hoặc tải email lên</h2>
+
+            <textarea id="emailInput" rows="8"
+                placeholder="Dán nội dung email vào đây..."></textarea>
+
+            <div class="hanh-dong">
+                <label class="btn-upload" for="fileUpload">
+                    <span>↑ Tải file .txt / .eml</span>
+                    <input type="file" id="fileUpload" accept=".txt,.eml">
+                </label>
+                <button id="btnKiemTra">Phân tích →</button>
+            </div>
+            <div id="tenFile" class="ten-file"></div>
+        </section>
+
+        <!-- KHU VỰC KẾT QUẢ -->
+        <section class="card hidden" id="khu-vuc-ket-qua">
+            <div class="card-label">02 — Kết quả</div>
+
+            <div class="ket-qua-wrap">
+                <div class="ket-qua-trai">
+                    <div id="nhanKetQua" class="nhan-ket-qua">—</div>
+                    <div id="moTaKetQua" class="mo-ta"></div>
+
+                    <!-- Thanh xác suất -->
+                    <div class="xac-suat-wrap">
+                        <div class="xac-suat-label">
+                            <span>Ham</span>
+                            <span id="labelPhanTram">—</span>
+                            <span>Spam</span>
+                        </div>
+                        <div class="thanh-nen">
+                            <div class="thanh-fill" id="thanhFill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback -->
+                    <div class="feedback-wrap" id="feedbackWrap">
+                        <p class="feedback-hoi">Kết quả có đúng không?</p>
+                        <div class="feedback-btns">
+                            <button class="btn-feedback btn-dung" onclick="guiFeedback('correct')">
+                                Đúng rồi
+                            </button>
+                            <button class="btn-feedback btn-sai-spam" onclick="guiFeedback('spam')">
+                                Sai — đây là Spam
+                            </button>
+                            <button class="btn-feedback btn-sai-ham" onclick="guiFeedback('ham')">
+                                Sai — đây là Ham
+                            </button>
+                        </div>
+                        <p class="feedback-cam-on hidden" id="camOn">Cảm ơn phản hồi!</p>
+                    </div>
+                </div>
+
+                <div class="ket-qua-phai">
+                    <canvas id="bieuDoXacSuat"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- BẢNG TỪ KHÓA -->
+        <section class="card hidden" id="khu-vuc-chi-tiet">
+            <div class="card-label">03 — Phân tích chi tiết</div>
+            <h2 class="card-title">Từ khóa đáng ngờ</h2>
+            <table id="bangTuKhoa">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Từ khóa</th>
+                        <th>Mức độ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td colspan="3" class="chua-co">Chưa có dữ liệu</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- LỊCH SỬ -->
+        <section class="card" id="khu-vuc-lich-su">
+            <div class="card-label">04 — Lịch sử</div>
+            <div class="lich-su-header">
+                <h2 class="card-title">Các email đã kiểm tra</h2>
+                <button class="btn-lam-moi" onclick="taiLichSu()">↻ Làm mới</button>
+            </div>
+            <div id="danhSachLichSu">
+                <p class="chua-co-ls">Chưa có lịch sử. Hãy kiểm tra một email!</p>
+            </div>
+        </section>
+
+        <!-- THỐNG KÊ -->
+        <section class="card" id="khu-vuc-thong-ke">
+            <div class="card-label">05 — Thống kê</div>
+            <h2 class="card-title">Tổng quan hệ thống</h2>
+            <div class="thong-ke-grid">
+                <div class="thong-ke-item">
+                    <span class="thong-ke-so" id="tkTong">—</span>
+                    <span class="thong-ke-ten">Tổng email</span>
+                </div>
+                <div class="thong-ke-item spam-item">
+                    <span class="thong-ke-so" id="tkSpam">—</span>
+                    <span class="thong-ke-ten">Spam</span>
+                </div>
+                <div class="thong-ke-item ham-item">
+                    <span class="thong-ke-so" id="tkHam">—</span>
+                    <span class="thong-ke-ten">Ham (An toàn)</span>
+                </div>
+                <div class="thong-ke-item">
+                    <span class="thong-ke-so" id="tkTyLe">—</span>
+                    <span class="thong-ke-ten">Tỉ lệ spam</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <span>SpamGuard — Bayesian Network + NLP</span>
+        <span id="footerTime"></span>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
